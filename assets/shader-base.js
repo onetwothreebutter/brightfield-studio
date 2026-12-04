@@ -435,6 +435,8 @@
         render(t != null ? t : 0);
       }
     };
+    // The product page's "The code" view shows this.
+    handle.fragSrc = fragSrc;
     window.ShaderBase.last = handle;
     return handle;
   }
