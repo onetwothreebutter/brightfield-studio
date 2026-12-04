@@ -47,6 +47,11 @@
     radio.addEventListener('change', syncVariant);
   });
 
+  // This file is deferred, so a size tapped before it loaded (or restored by
+  // back/forward) is already checked: pick it up now.
+  syncVariant();
+  window.addEventListener('pageshow', syncVariant);
+
   form.addEventListener('submit', function (e) {
     if (!variantSel.value) {
       e.preventDefault();
