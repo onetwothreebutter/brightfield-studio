@@ -66,6 +66,8 @@
 
     </div>
 
+    {%- render 'product-views-gallery', product: product, shader_file: shader_file -%}
+
     {%- if shader_file -%}
     {%- unless is_community_design -%}
     <div class="product-recent-designs" id="product-recent-designs" style="display:none">

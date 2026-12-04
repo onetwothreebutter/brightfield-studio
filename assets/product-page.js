@@ -96,6 +96,50 @@ function fillShaderCode() {
   codeEl.textContent = handle.fragSrc;
 }
 
+// The code card under the hero shows the start of the shader, minus the
+// boilerplate (#version, precision, uniform/in/out declarations and blank
+// lines) so the card opens on real code.
+function fillCardCode() {
+  var el = document.getElementById('product-views-code');
+  var handle = window.ShaderBase && window.ShaderBase.last;
+  if (!el || el.textContent || !handle || !handle.fragSrc) return false;
+  el.textContent = handle.fragSrc.split('\n')
+    .filter(function (line) { return line.trim() && !/^\s*(#version|precision|uniform|in|out)\b/.test(line); })
+    .slice(0, 24)
+    .join('\n');
+  return true;
+}
+
+// ── View cards under the hero ────────────────────────────────────────────────
+(function () {
+  var cards = document.querySelectorAll('[data-view-card]');
+  if (!cards.length) return;
+
+  if (document.getElementById('product-views-code') && !fillCardCode()) {
+    // The shader script is deferred too; try again once everything has run.
+    window.addEventListener('load', fillCardCode);
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      var view = card.dataset.viewCard;
+      var layout = document.querySelector('.product-layout');
+      if (layout && layout.classList.contains('shader-mode')) {
+        var back = document.querySelector('[data-tab="photo"]');
+        if (back) back.click();
+      }
+      var tab = document.querySelector('[data-view-tab="' + view + '"]');
+      if (tab) tab.click(); else showView(view);
+      // Scroll back to the top of the hero so the view that changed is in sight.
+      var hero = document.querySelector('.product-page');
+      if (hero) {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        hero.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  });
+}());
+
 (function () {
   var viewTabs = Array.prototype.slice.call(document.querySelectorAll('[data-view-tab]'));
   viewTabs.forEach(function (tab, i) {
