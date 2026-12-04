@@ -1,0 +1,77 @@
+{% doc %}
+  The four view cards under the product hero (Figma "Product views", 4170:3343):
+  On body, Close-up, The design and The code. Each card is a button that shows
+  that view in the hero canvas (assets/product-page.js). The code card fills
+  from the running shader's source, so it only renders for shader products.
+
+  @param {product} product
+  @param {string} [shader_file] - Shader name from the product's shader-* tag
+{% enddoc %}
+{%- liquid
+  assign body_image = product.images[0]
+  assign design_image = product.images[1]
+-%}
+{%- if body_image -%}
+<section class="product-views-gallery" aria-label="Views of {{ product.title | escape }}">
+  <ul class="product-views-gallery__list" role="list">
+    <li>
+      <button type="button" class="view-card" data-view-card="body" aria-label="Show the On body view">
+        <span class="view-card__frame">
+          <img
+            src="{{ body_image | image_url: width: 800 }}"
+            alt=""
+            class="view-card__img view-card__img--body"
+            loading="lazy"
+            width="800"
+            height="{{ 800 | divided_by: body_image.aspect_ratio | round }}"
+          >
+        </span>
+        <span class="view-card__caption"><span class="view-card__index">01</span> On body</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="view-card" data-view-card="closeup" aria-label="Show the Close-up view">
+        <span class="view-card__frame view-card__frame--dark">
+          <img
+            src="{{ body_image | image_url: width: 1200 }}"
+            alt=""
+            class="view-card__img view-card__img--closeup"
+            loading="lazy"
+            width="1200"
+            height="{{ 1200 | divided_by: body_image.aspect_ratio | round }}"
+          >
+        </span>
+        <span class="view-card__caption"><span class="view-card__index">02</span> Close-up</span>
+      </button>
+    </li>
+    {%- if design_image -%}
+    <li>
+      <button type="button" class="view-card" data-view-card="design" aria-label="Show The design view">
+        <span class="view-card__frame view-card__frame--surface">
+          <img
+            src="{{ design_image | image_url: width: 800 }}"
+            alt=""
+            class="view-card__img view-card__img--design"
+            loading="lazy"
+            width="800"
+            height="{{ 800 | divided_by: design_image.aspect_ratio | round }}"
+          >
+        </span>
+        <span class="view-card__caption"><span class="view-card__index">03</span> The design</span>
+      </button>
+    </li>
+    {%- endif -%}
+    {%- if shader_file -%}
+    <li>
+      <button type="button" class="view-card" data-view-card="code" aria-label="Show The code view">
+        <span class="view-card__frame view-card__frame--code">
+          <span class="view-card__code" aria-hidden="true"><span class="view-card__code-comment">// {{ shader_file }}.frag</span>
+<span id="product-views-code"></span></span>
+        </span>
+        <span class="view-card__caption"><span class="view-card__index">{% if design_image %}04{% else %}03{% endif %}</span> The code</span>
+      </button>
+    </li>
+    {%- endif -%}
+  </ul>
+</section>
+{%- endif -%}
