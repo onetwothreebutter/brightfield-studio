@@ -200,7 +200,7 @@ describe('export metadata', () => {
     expect(meta.format).toBe('brightfield-lab-design/1');
     expect(meta.family).toBe('shader');
     expect(meta.design).toEqual({ shader: 'rise-shirt', values });
-    // Exactly what main-product.liquid does with the param.
+    // Exactly what assets/product-shader-gui.js does with the param.
     expect(JSON.parse(atob(meta.product.bfr))).toEqual({ shader: 'rise-shirt', values });
     expect(meta.product.url).toBe(
       Coll.STORE_ORIGIN + '/products/dot-rise?bfr=' + encodeURIComponent(meta.product.bfr));
