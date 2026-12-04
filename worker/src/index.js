@@ -389,7 +389,7 @@ async function handleServeImage(request, env, ctx) {
       // jpg mockups (no alpha channel).
       const resized = await env.IMAGES
         .input(body)
-        .transform({ width, fit: 'scale-down', background: '#1a1a1a' })
+        .transform({ width, fit: 'scale-down', background: '#1e1b1b' })
         .output({ format: sourceType, quality: 82 });
       body = await resized.response().arrayBuffer();
       cacheable = true;
