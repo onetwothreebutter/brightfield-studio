@@ -234,7 +234,6 @@ h6 {
     position: static;
     height: var(--header-height);
     background: var(--color-bg);
-    border-bottom: 1px solid var(--color-border);
     transform: translateY(0);
     transition: transform 0.3s ease;
 }
@@ -1068,6 +1067,7 @@ h6 {
 }
 
 .footer-nav__list a {
+    display: block;
     font-size: 1.25rem;
     line-height: 1.2;
     letter-spacing: var(--tracking-tight);
@@ -1088,8 +1088,7 @@ h6 {
 }
 
 .footer-legal a,
-.footer-copy,
-.footer-business {
+.footer-copy {
     font-size: 1rem;
     line-height: 1.25;
     letter-spacing: var(--tracking-tight);
@@ -1097,8 +1096,7 @@ h6 {
 }
 
 .footer-nav__list a:hover,
-.footer-legal a:hover,
-.footer-business a:hover {
+.footer-legal a:hover {
     text-decoration: underline;
 }
 
@@ -1126,10 +1124,14 @@ h6 {
     }
 }
 
+/* Figma: legal links centred on the page, copyright on the right. */
 @media (min-width: 1025px) {
     .footer-bottom {
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
     }
+    .footer-legal { grid-column: 2; }
+    .footer-copy { grid-column: 3; justify-self: end; }
 }
 
 /* ─── Cart Page ──────────────────────────────────────────── */
@@ -1511,6 +1513,7 @@ dialog.mobile-nav[open]::backdrop {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    text-align: right;
     gap: var(--space-2xl);
     padding-top: var(--space-lg);
 }

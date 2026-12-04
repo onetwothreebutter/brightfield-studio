@@ -35,20 +35,7 @@
           {%- endif -%}
         </ul>
       {%- endif -%}
-      {%- if shop.email != blank or section.settings.location_text != blank -%}
-        <p class="footer-business">
-          {%- if shop.email != blank -%}
-            <a href="mailto:{{ shop.email }}">{{ shop.email }}</a>
-          {%- endif -%}
-          {%- if shop.email != blank and section.settings.location_text != blank -%}
-            <span aria-hidden="true"> &middot; </span>
-          {%- endif -%}
-          {%- if section.settings.location_text != blank -%}
-            {{ section.settings.location_text }}
-          {%- endif -%}
-        </p>
-      {%- endif -%}
-      <p class="footer-copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+      <p class="footer-copy">&copy; {{ 'now' | date: '%Y' }} {{ section.settings.copyright_name | default: 'Brightfield Studio' }}</p>
     </div>
 
   </div>
@@ -65,9 +52,9 @@
     },
     {
       "type": "text",
-      "id": "location_text",
-      "label": "Location / business identity",
-      "info": "Shown next to the contact email in the footer, e.g. \"Designed in Bend, OR\"."
+      "id": "copyright_name",
+      "label": "Copyright name",
+      "default": "Brightfield Studio"
     }
   ]
 }
