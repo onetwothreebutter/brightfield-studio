@@ -69,6 +69,10 @@
     {%- render 'product-views-gallery', product: product, shader_file: shader_file -%}
 
     {%- if shader_file -%}
+      {%- render 'product-art-explorer', product: product, shader_file: shader_file -%}
+    {%- endif -%}
+
+    {%- if shader_file -%}
     {%- unless is_community_design -%}
     <div class="product-recent-designs" id="product-recent-designs" style="display:none">
       <h3 class="product-recent-designs__heading">Your Recent Designs</h3>

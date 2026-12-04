@@ -580,8 +580,9 @@
           requestAnimationFrame(animate);
         }
 
+        // Bring the Art Explorer into view before the card flies into it.
         var shaderTab = document.querySelector('[data-tab="shader"]');
-        if (shaderTab && !shaderTab.classList.contains('is-active')) shaderTab.click();
+        if (shaderTab) shaderTab.click();
 
         // Animate clicked image into the settings panel
         var img = cardElement ? cardElement.querySelector('img') : null;

@@ -1,20 +1,11 @@
-// Product page behaviour shared by every product: tabs (and the view_item
-// event), thumbnails, the size guide and the review form. Reads the section's
+// Product page behaviour shared by every product: the view_item event, the
+// Art Explorer link, the hero views, the info tabs, the size guide and the
+// review form. Reads the section's
 // Liquid values from window.BFProduct.
 (function (cfg) {
 
-// ── Tab switcher ─────────────────────────────────────────────────────────────
+// ── Analytics + "Make your own version below" ───────────────────────────────
 (function () {
-  var tabs          = document.querySelectorAll('[data-tab]');
-  var viewTabs      = document.querySelectorAll('[data-view-tab]');
-  var panels        = document.querySelectorAll('.media-panel');
-  var buyCard       = document.querySelector('.buy-card');
-  var lede          = document.querySelector('.product-lede');
-  var shaderGui       = document.getElementById('shader-gui');
-  var shaderPreview   = document.querySelector('.shader-gui__preview');
-  var infoTabs      = document.querySelector('.product-tabs');
-  var productLayout = document.querySelector('.product-layout');
-
   // ── Analytics: GA4 standard ecommerce — view_item ─────────────────────────
   window.bfTrack('view_item', {
     currency: cfg.currency,
@@ -28,65 +19,45 @@
     }]
   });
 
-  if (!tabs.length) return;
+  var explorer = document.getElementById('art-explorer');
+  var openers  = document.querySelectorAll('[data-tab="shader"]');
+  if (!explorer || !openers.length) return;
 
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      var target = this.dataset.tab;
+  // Scrolls to the Art Explorer and marks the URL with #shader so a reload or
+  // a shared link comes back to it. Script-triggered clicks (a card loading a
+  // design into the explorer) jump instantly, so the fly-in animation that
+  // follows measures the canvas where it ends up.
+  function openExplorer(smooth) {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Land on the canvas and controls rather than the heading, so the whole
+    // canvas is in view.
+    var target = explorer.querySelector('.art-explorer__layout') || explorer;
+    target.scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'auto', block: 'start' });
+    openers.forEach(function (b) { b.classList.add('is-active'); });
+    history.replaceState(null, '', window.location.pathname + window.location.search + '#shader');
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new CustomEvent('product-shader-mode'));
+  }
 
-      tabs.forEach(function (t) { t.classList.remove('is-active'); });
-      panels.forEach(function (p) { p.classList.remove('is-active'); });
-
-      this.classList.add('is-active');
-      var panel = document.querySelector('[data-panel="' + target + '"]');
-      if (panel) panel.classList.add('is-active');
-
-      var isCustomize = target === 'shader';
-      if (buyCard)       buyCard.style.display       = isCustomize ? 'none'  : '';
-      if (lede)          lede.style.display          = isCustomize ? 'none'  : '';
-      if (shaderGui)     shaderGui.style.display     = isCustomize ? 'block' : 'none';
-      if (shaderPreview) shaderPreview.style.display = isCustomize ? 'block' : 'none';
-      if (infoTabs)      infoTabs.style.display      = isCustomize ? 'none'  : '';
-      // Leaving Customize lands back on the On body view.
-      viewTabs.forEach(function (t) {
-        var on = t.dataset.viewTab === (isCustomize ? 'design' : 'body');
-        t.classList.toggle('is-active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      showView(isCustomize ? 'design' : 'body', target);
-      if (productLayout) productLayout.classList.toggle('shader-mode', isCustomize);
-
-      if (isCustomize) {
-        window.dispatchEvent(new Event('resize'));
-        window.dispatchEvent(new CustomEvent('product-shader-mode'));
-        history.replaceState(null, '', window.location.pathname + window.location.search + '#shader');
-      } else {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-    });
+  openers.forEach(function (btn) {
+    btn.addEventListener('click', function (e) { openExplorer(e.isTrusted); });
   });
+
+  // ── Open the explorer from #shader, #s= and #share= links ─────────────────
+  var h = window.location.hash;
+  if (h === '#shader' || h.indexOf('#s=') === 0 || h.indexOf('#share=') === 0) {
+    openExplorer(false);
+  }
 }());
 
-// ── Auto-open Shader tab from URL hash ────────────────────────────────────────
-if (window.location.hash === '#shader' || window.location.hash.indexOf('#s=') === 0 || window.location.hash.indexOf('#share=') === 0) {
-  var shaderTab = document.querySelector('[data-tab="shader"]');
-  if (shaderTab) shaderTab.click();
-}
-
 // ── Product views: On body / Close-up / The design / The code ───────────────
-// body, closeup and code are views inside the photo panel; for shader
-// products "design" is the live shader panel. Customize mode (above) also
-// lands on the shader panel, so it shares showView.
-function showView(view, panelName) {
-  var panels = document.querySelectorAll('.media-panel');
-  var hasShader = !!document.querySelector('[data-panel="shader"]');
-  var panel = panelName || (view === 'design' && hasShader ? 'shader' : 'photo');
-  panels.forEach(function (p) { p.classList.toggle('is-active', p.dataset.panel === panel); });
-  document.querySelectorAll('[data-view]').forEach(function (el) {
+// All four are views inside the hero's photo panel. The live shader is in the
+// Art Explorer below the hero.
+function showView(view) {
+  document.querySelectorAll('.product-canvas [data-view]').forEach(function (el) {
     el.classList.toggle('is-active', el.dataset.view === view);
   });
   if (view === 'code') fillShaderCode();
-  if (panel === 'shader') window.dispatchEvent(new Event('resize'));
 }
 
 function fillShaderCode() {
@@ -123,11 +94,6 @@ function fillCardCode() {
   cards.forEach(function (card) {
     card.addEventListener('click', function () {
       var view = card.dataset.viewCard;
-      var layout = document.querySelector('.product-layout');
-      if (layout && layout.classList.contains('shader-mode')) {
-        var back = document.querySelector('[data-tab="photo"]');
-        if (back) back.click();
-      }
       var tab = document.querySelector('[data-view-tab="' + view + '"]');
       if (tab) tab.click(); else showView(view);
       // Scroll back to the top of the hero so the view that changed is in sight.

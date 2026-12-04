@@ -1,5 +1,5 @@
-// Product page, shader products only: layout around the Customize panel
-// (mobile sticky canvas, scroll shadows, height lock).
+// Product page, shader products only: layout around the Art Explorer
+// (mobile sticky canvas fade, scroll shadows, height lock).
 
 // ── Mobile sticky-canvas fade for Customize controls ─────────────────────────
 (function () {
@@ -33,9 +33,7 @@
 
   function applyFade() {
     if (window.innerWidth > 900) { resetRows(); return; }
-    var productLayout = document.querySelector('.product-layout');
-    if (!productLayout || !productLayout.classList.contains('shader-mode')) { resetRows(); return; }
-    var mediaEl = document.querySelector('.product-media');
+    var mediaEl = document.querySelector('.art-explorer__stage');
     if (!mediaEl) return;
     var canvasBottom = mediaEl.getBoundingClientRect().bottom;
     var rows = guiBody.children;
@@ -97,12 +95,10 @@
   var canvas = document.getElementById('shader-canvas');
   var gui    = document.getElementById('shader-gui');
   if (!canvas || !gui) return;
-  var isSquare = canvas.classList.contains('product-shader__canvas--square');
-  var ratio    = isSquare ? 1 : 4 / 3;
-  var media    = document.querySelector('.product-media');
-  if (!media) return;
+  // The controls column scrolls on its own and is no taller than the canvas,
+  // so Preview on Shirt stays in view beside it.
   new ResizeObserver(function (entries) {
-    var w = entries[0].contentRect.width;
-    gui.style.setProperty('--gui-max-h', (w * ratio) + 'px');
-  }).observe(media);
+    var h = entries[0].contentRect.height;
+    if (h) gui.style.setProperty('--gui-max-h', h + 'px');
+  }).observe(canvas);
 }());

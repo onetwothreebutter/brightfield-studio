@@ -1,7 +1,7 @@
 {% doc %}
-  The Customize panel for shader products: the control panel (filled in by
-  assets/product-shader-gui.js) and the Preview on Shirt / Back actions.
-  Render it wherever the controls should sit.
+  The Art Explorer's control panel for shader products (filled in by
+  assets/product-shader-gui.js) and the Preview on Shirt action. Rendered by
+  snippets/product-art-explorer.liquid.
 
   @example
   {% render 'product-customize' %}
@@ -23,8 +23,5 @@
     data-shirt-template="{{ 'shirt-template.png' | asset_url }}"
     data-print-area="0.30,0.165,0.40,0.45"
   >Preview on Shirt</button>
-  <div class="shader-secondary-actions">
-    <button class="shader-back-btn" data-tab="photo">← Back</button>
-  </div>
   <p class="product-customize-actions__note">You'll select your size when you order.</p>
 </div>
