@@ -10,6 +10,7 @@
     --color-surface: #191818;         /* color-bg-surface */
     --color-surface-2: #1e1b1b;       /* color-neutral-10 */
     --color-border: #372e2e;          /* color-border-default */
+    --color-border-strong: #665c5c;   /* color-border-strong */
     --color-text: #fffbfb;            /* color-text-primary */
     --color-text-muted: #cfc4c4;      /* color-text-secondary */
     --color-accent: #ff0a54;          /* color-pink-54 */
@@ -954,16 +955,6 @@ h6 {
     white-space: pre;
 }
 
-.product-canvas .media-panel[data-panel="shader"] {
-    align-items: center;
-    justify-content: center;
-    padding: 72px 32px 32px;
-}
-.product-canvas .product-shader__canvas {
-    max-height: 100%;
-    border: 0;
-    border-radius: 0;
-}
 
 .product-views {
     display: flex;
@@ -1014,7 +1005,194 @@ h6 {
     .product-views__tab { padding: 0 10px; }
     .product-views__label { font-size: 13px; }
 }
-.product-layout.shader-mode .product-views { display: none; }
+
+/* Art Explorer: live shader + controls below the hero (wireframe "Art Explorer") */
+.art-explorer {
+    padding: var(--space-4xl) 0 160px;
+    border-top: 1px solid var(--color-border);
+}
+.art-explorer__head { margin-bottom: var(--space-2xl); }
+.art-explorer__overline {
+    margin: 0 0 var(--space-md);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+.art-explorer__title {
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+}
+.art-explorer__layout {
+    scroll-margin-top: var(--space-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 387px);
+    gap: var(--space-3xl);
+    align-items: start;
+}
+.art-explorer__stage {
+    position: sticky;
+    top: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: #0d0c0c;
+    border: 1px solid var(--color-surface-2);
+    border-radius: var(--radius-lg);
+}
+.art-explorer__label {
+    margin: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+}
+.art-explorer .art-explorer__canvas.media-panel { display: flex; justify-content: center; }
+.art-explorer .product-shader__canvas {
+    width: auto;
+    max-width: 100%;
+    height: min(calc(100vh - 160px), 820px);
+    border: 0;
+    border-radius: var(--radius-md);
+}
+.art-explorer .shader-gui { display: block; }
+.art-explorer .shader-gui__preview {
+    display: block;
+    padding: 0;
+    margin-top: var(--space-lg);
+}
+.art-explorer .product-customize-hint {
+    padding: 0 0 var(--space-md);
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+@media (max-width: 900px) {
+    .art-explorer { padding: var(--space-3xl) 0 var(--space-4xl); }
+    .art-explorer__layout {
+        scroll-margin-top: 0;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+    /* The canvas stays pinned while the controls scroll under it. */
+    .art-explorer__stage {
+        top: 0;
+        z-index: 10;
+        padding: var(--space-md);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+    .art-explorer .product-shader__canvas { height: min(48vh, 480px); }
+    .art-explorer .shader-gui { max-height: none; margin-top: var(--space-lg); }
+    .art-explorer .shader-gui__mobile-bar { display: none; }
+}
+
+/* View cards under the hero (Figma "Product views" 4170:3343) */
+.product-views-gallery {
+    padding: var(--space-4xl) 0 160px;
+}
+.product-views-gallery__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-md);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.view-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.view-card__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-2);
+    border: 1px solid transparent;
+    transition: border-color var(--transition-fast);
+}
+.view-card__frame--dark { background: #0d0c0c; }
+.view-card__frame--surface { background: var(--color-surface); }
+.view-card__frame--code {
+    background: #0d0c0c;
+    border-color: var(--color-surface-2);
+    padding: 20px;
+}
+.view-card:hover .view-card__frame,
+.view-card:focus-visible .view-card__frame {
+    border-color: var(--color-border-strong);
+}
+.view-card:focus-visible { outline: none; }
+.view-card:focus-visible .view-card__frame {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+.view-card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    transition: transform var(--transition-base);
+}
+.view-card__img--closeup {
+    object-position: 50% 55%;
+    transform: scale(1.9);
+}
+.view-card__img--design {
+    object-fit: contain;
+    padding: 12%;
+}
+.view-card:hover .view-card__img--body,
+.view-card:hover .view-card__img--design { transform: scale(1.03); }
+.view-card__code {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+    white-space: pre;
+    -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
+    mask-image: linear-gradient(to bottom, #000 75%, transparent);
+}
+.view-card__code-comment { color: #7f7575; }
+.view-card__caption {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 14px;
+}
+.view-card__index {
+    font-family: "JetBrains Mono", monospace;
+    color: var(--color-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+    .view-card__img { transition: none; }
+}
+@media (max-width: 900px) {
+    .product-views-gallery { padding: var(--space-3xl) 0 var(--space-4xl); }
+    .product-views-gallery__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .size-chart__note {
     margin: 0 0 1rem;
@@ -1595,29 +1773,6 @@ h6 {
 
 /* ─── Responsive ─────────────────────────────────────────── */
 
-@media (max-width: 900px) {
-    /* Sticky-canvas layout when Customize tab is active on mobile */
-    .product-layout.shader-mode {
-        gap: 0;
-    }
-    .product-layout.shader-mode .product-info {
-        margin-top: 20px;
-    }
-    /* Keep the gap between the title and the canvas; gap:0 is only wanted
-       between the canvas and the controls. */
-    .product-layout.shader-mode .product-title-block {
-        margin-bottom: var(--space-xl);
-    }
-    .product-layout.shader-mode .product-media {
-        position: sticky;
-        top: -40px;
-        z-index: 10;
-        background: var(--color-bg);
-    }
-    .product-layout.shader-mode .shader-gui__mobile-bar {
-        display: none;
-    }
-}
 
 /* ── Mobile nav drawer ──────────────────────────────────────── */
 /* Figma nav, menu=mobile: a surface-coloured drawer over the right ~70% of
@@ -1824,33 +1979,6 @@ dialog.mobile-nav[open]::backdrop {
     line-height: 1.5;
 }
 
-.shader-secondary-actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.6rem;
-}
-
-.shader-back-btn {
-    flex: 1;
-    font-family: var(--font-body);
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    background: transparent;
-    color: var(--color-text-muted, #aaa);
-    border: 1px solid var(--color-border, #444);
-    border-radius: var(--radius);
-    padding: 0.45rem 0.6rem;
-    cursor: pointer;
-    transition:
-        color var(--transition-fast),
-        border-color var(--transition-fast);
-}
-.shader-back-btn:hover {
-    color: var(--color-text, #fff);
-    border-color: var(--color-text-muted, #aaa);
-}
-
 /* ─── Media Panels ───────────────────────────────────────── */
 .media-panel {
     display: none;
@@ -1940,32 +2068,6 @@ dialog.mobile-nav[open]::backdrop {
     display: none;
     padding: 0 1rem;
     margin-top: 1rem;
-}
-
-@media (max-width: 900px) {
-    .shader-gui__preview {
-        display: none;
-    }
-    .product-layout.shader-mode .shader-gui__preview {
-        display: block;
-    }
-}
-
-/* On desktop, constrain the info column so the Preview button is always in-viewport */
-@media (min-width: 901px) {
-    .product-layout.shader-mode .product-info {
-        display: flex;
-        flex-direction: column;
-        max-height: calc(100vh - var(--header-height) - 3rem);
-    }
-    .product-layout.shader-mode .shader-gui {
-        flex: 1;
-        max-height: none;
-        min-height: 0;
-    }
-    .product-layout.shader-mode .shader-gui__preview {
-        flex-shrink: 0;
-    }
 }
 
 .shader-gui__body {
