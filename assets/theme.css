@@ -1717,6 +1717,9 @@ dialog.mobile-nav[open]::backdrop {
     .product-grid {
         grid-template-columns: 1fr;
     }
+    .site-header__inner {
+        gap: var(--space-md);
+    }
 }
 
 /* ─── Contact Page ───────────────────────────────────────── */
@@ -2606,7 +2609,7 @@ dialog.mobile-nav[open]::backdrop {
 .btn--ghost {
     background: transparent;
     color: var(--color-text);
-    border: 1px solid var(--color-border);
+    border: 2px solid var(--color-border);
 }
 .btn--ghost:hover {
     background: rgba(255, 255, 255, 0.07);

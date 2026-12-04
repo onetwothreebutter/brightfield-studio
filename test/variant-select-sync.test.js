@@ -222,3 +222,31 @@ describe('script safety', () => {
     expect(() => runScript()).not.toThrow();
   });
 });
+
+// ── script loads after the shopper already picked (deferred script) ───────────
+
+describe('size picked before the script loaded', () => {
+  const variants = [
+    { id: 300, options: { Size: 'S' }, available: true },
+    { id: 301, options: { Size: 'M' }, available: true },
+  ];
+
+  it('picks up the checked radio at init so submit is not blocked', () => {
+    const { form, select, errorEl } = buildForm(variants, { preselectFirst: false });
+    form.querySelector('input[value="M"]').checked = true; // no change event: script not loaded yet
+    runScript();
+    expect(select.value).toBe('301');
+    const e = new Event('submit', { cancelable: true });
+    form.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(errorEl.style.display).toBe('none');
+  });
+
+  it('re-syncs on pageshow (back/forward restore)', () => {
+    const { form, select } = buildForm(variants, { preselectFirst: false });
+    runScript();
+    form.querySelector('input[value="S"]').checked = true; // restored without a change event
+    window.dispatchEvent(new Event('pageshow'));
+    expect(select.value).toBe('300');
+  });
+});

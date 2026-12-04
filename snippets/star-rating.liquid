@@ -9,8 +9,9 @@
   so the visual language for "N out of 5 stars" stays identical everywhere.
 
   @param {number} average - Rating out of 5 (e.g. 4.5). Ignored when count is 0.
-  @param {number} count - Number of ratings behind this average. Always pass
-    this explicitly (e.g. `| default: 0` on a metafield read) — nothing
+  @param {number} count - Number of ratings behind this average. Nil is
+    treated as 0 (filters aren't allowed in render arguments, so pass the
+    metafield value as-is) — nothing
     renders when it's 0, so a product with no reviews yet shows no rating row
     at all. For a single review's own star row, pass `count: 1`.
   @param {boolean} [hide_count] - When true, suppresses the trailing "(N)"
