@@ -6,13 +6,13 @@
 // ── Tab switcher ─────────────────────────────────────────────────────────────
 (function () {
   var tabs          = document.querySelectorAll('[data-tab]');
+  var viewTabs      = document.querySelectorAll('[data-view-tab]');
   var panels        = document.querySelectorAll('.media-panel');
-  var price         = document.querySelector('.product-price');
-  var orderForm     = document.getElementById('product-order-form');
+  var buyCard       = document.querySelector('.buy-card');
+  var lede          = document.querySelector('.product-lede');
   var shaderGui       = document.getElementById('shader-gui');
   var shaderPreview   = document.querySelector('.shader-gui__preview');
-  var customizeBtn    = document.querySelector('.product-customize-btn');
-  var defaultDesc   = document.querySelector('.product-description');
+  var infoTabs      = document.querySelector('.product-tabs');
   var productLayout = document.querySelector('.product-layout');
 
   // ── Analytics: GA4 standard ecommerce — view_item ─────────────────────────
@@ -42,12 +42,18 @@
       if (panel) panel.classList.add('is-active');
 
       var isCustomize = target === 'shader';
-      if (price)         price.style.display         = isCustomize ? 'none'  : '';
-      if (orderForm)     orderForm.style.display     = isCustomize ? 'none'  : '';
-      if (customizeBtn)  customizeBtn.style.display  = isCustomize ? 'none'  : '';
+      if (buyCard)       buyCard.style.display       = isCustomize ? 'none'  : '';
+      if (lede)          lede.style.display          = isCustomize ? 'none'  : '';
       if (shaderGui)     shaderGui.style.display     = isCustomize ? 'block' : 'none';
       if (shaderPreview) shaderPreview.style.display = isCustomize ? 'block' : 'none';
-      if (defaultDesc)   defaultDesc.style.display   = isCustomize ? 'none'  : '';
+      if (infoTabs)      infoTabs.style.display      = isCustomize ? 'none'  : '';
+      // Leaving Customize lands back on the On body view.
+      viewTabs.forEach(function (t) {
+        var on = t.dataset.viewTab === (isCustomize ? 'design' : 'body');
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      showView(isCustomize ? 'design' : 'body', target);
       if (productLayout) productLayout.classList.toggle('shader-mode', isCustomize);
 
       if (isCustomize) {
@@ -67,18 +73,75 @@ if (window.location.hash === '#shader' || window.location.hash.indexOf('#s=') ==
   if (shaderTab) shaderTab.click();
 }
 
-// ── Thumbnail switcher ────────────────────────────────────────────────────────
-(function () {
-  var mainImg = document.querySelector('.product-media__image');
-  var thumbs  = document.querySelectorAll('.product-thumb');
-  if (!mainImg || !thumbs.length) return;
+// ── Product views: On body / Close-up / The design / The code ───────────────
+// body, closeup and code are views inside the photo panel; for shader
+// products "design" is the live shader panel. Customize mode (above) also
+// lands on the shader panel, so it shares showView.
+function showView(view, panelName) {
+  var panels = document.querySelectorAll('.media-panel');
+  var hasShader = !!document.querySelector('[data-panel="shader"]');
+  var panel = panelName || (view === 'design' && hasShader ? 'shader' : 'photo');
+  panels.forEach(function (p) { p.classList.toggle('is-active', p.dataset.panel === panel); });
+  document.querySelectorAll('[data-view]').forEach(function (el) {
+    el.classList.toggle('is-active', el.dataset.view === view);
+  });
+  if (view === 'code') fillShaderCode();
+  if (panel === 'shader') window.dispatchEvent(new Event('resize'));
+}
 
-  thumbs.forEach(function (thumb) {
-    thumb.addEventListener('click', function () {
-      mainImg.src = this.dataset.full;
-      mainImg.alt = this.alt;
-      thumbs.forEach(function (t) { t.classList.remove('is-active'); });
-      this.classList.add('is-active');
+function fillShaderCode() {
+  var codeEl = document.getElementById('product-shader-code');
+  var handle = window.ShaderBase && window.ShaderBase.last;
+  if (!codeEl || codeEl.textContent || !handle || !handle.fragSrc) return;
+  codeEl.textContent = handle.fragSrc;
+}
+
+(function () {
+  var viewTabs = Array.prototype.slice.call(document.querySelectorAll('[data-view-tab]'));
+  viewTabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () {
+      viewTabs.forEach(function (t) {
+        t.classList.toggle('is-active', t === tab);
+        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      });
+      showView(tab.dataset.viewTab);
+    });
+    tab.addEventListener('keydown', function (e) {
+      var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      var next = viewTabs[(i + step + viewTabs.length) % viewTabs.length];
+      next.focus();
+      next.click();
+    });
+  });
+}());
+
+// ── Product information tabs ──────────────────────────────────────────────────
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.product-tabs__tab'));
+  if (!tabs.length) return;
+
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      var next = tabs[(i + step + tabs.length) % tabs.length];
+      next.focus();
+      select(next);
     });
   });
 }());
@@ -101,6 +164,9 @@ if (window.location.hash === '#shader' || window.location.hash.indexOf('#s=') ==
   }
 
   trigger.addEventListener('click', openModal);
+  document.querySelectorAll('[data-size-guide-open]').forEach(function (link) {
+    link.addEventListener('click', openModal);
+  });
   closeBtn.addEventListener('click', closeModal);
 
   modal.addEventListener('close', function () {

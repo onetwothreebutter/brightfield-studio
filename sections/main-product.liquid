@@ -40,25 +40,24 @@
 </style>
 {%- endif -%}
 
-<div class="product-page section-padding">
+<div class="product-page">
   <div class="container">
     <div class="product-layout">
 
-      <!-- Vendor + title duplicated for mobile — hidden on desktop -->
-      <div class="product-title-mobile">
-        {%- if product.vendor != blank -%}
-          <p class="product-vendor">{{ product.vendor }}</p>
-        {%- endif -%}
-        <h1
-          class="product-title glitch"
-          data-text="{{ product.title | escape }}"
-        >
-          {{ product.title | escape }}
-        </h1>
-        {%- assign creator_name = product.metafields.custom.creator_name -%}
-        {%- if creator_name != blank -%}
-          <p class="product-creator">Designed by {{ creator_name | escape }}</p>
-        {%- endif -%}
+      {%- liquid
+        assign creator_name = product.metafields.custom.creator_name
+        if is_community_design
+          assign overline = 'Community design'
+          if creator_name != blank
+            assign overline = overline | append: ' · by ' | append: creator_name
+          endif
+        else
+          assign overline = 'Brightfield original'
+        endif
+      -%}
+      <div class="product-title-block">
+        <p class="product-overline">{{ overline | escape }}</p>
+        <h1 class="product-title">{{ product.title | escape }}<span class="product-title__dot" aria-hidden="true">.</span></h1>
       </div>
 
       {%- render 'product-media', product: product, shader_file: shader_file -%}

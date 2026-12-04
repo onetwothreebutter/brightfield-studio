@@ -1,53 +1,64 @@
 {% doc %}
-  Product page media column: image gallery, the shader canvas pane, and the
-  Preview on Shirt mockup modal. The Customize controls render from
+  Product page canvas: the On body / Close-up / The design / The code views,
+  the shader canvas pane, and the Preview on Shirt mockup modal. For shader
+  products "The design" is the live shader (the shader panel). The Customize controls render from
   product-info (snippets/product-customize.liquid).
 
   @param {product} product
   @param {string} [shader_file] - Shader name from the product's shader-* tag
 {% enddoc %}
 {%- assign mockup_url = product.metafields.custom.mockup_url | default: '' -%}
-<div class="product-media">
+{%- liquid
+  assign body_image = product.images[0]
+  assign design_image = product.images[1]
+-%}
+<div class="product-media product-canvas">
 
-  <!-- Photo panel -->
+  {%- if shader_file -%}
+    <p class="product-canvas__label product-canvas__label--live">
+      <span aria-hidden="true">&#9679;</span> Live preview &mdash; {{ shader_file }}.frag
+    </p>
+  {%- endif -%}
+
+  <!-- Photo panel: On body / Close-up / The design views -->
   <div class="media-panel is-active" data-panel="photo">
-    <div class="product-media__main">
-      {%- if product.featured_image -%}
+    <div class="product-canvas__stage" data-view-stage>
+      {%- if body_image -%}
         <img
-          src="{{ product.featured_image | image_url: width: 900 }}"
-          alt="{{ product.featured_image.alt | escape }}"
-          class="product-media__image"
-          width="900"
-          height="900"
+          src="{{ body_image | image_url: width: 1200 }}"
+          alt="{{ body_image.alt | default: product.title | escape }}"
+          class="product-canvas__image is-active"
+          data-view="body"
+          width="1200"
+          height="{{ 1200 | divided_by: body_image.aspect_ratio | round }}"
+        >
+        <img
+          src="{{ body_image | image_url: width: 1600 }}"
+          alt="{{ body_image.alt | default: product.title | escape }}, close-up"
+          class="product-canvas__image product-canvas__image--closeup"
+          data-view="closeup"
+          loading="lazy"
+          width="1600"
+          height="{{ 1600 | divided_by: body_image.aspect_ratio | round }}"
+        >
+      {%- elsif mockup_url != blank -%}
+        <img src="{{ mockup_url }}" alt="{{ product.title | escape }}" class="product-canvas__image is-active" data-view="body" width="900" height="900">
+      {%- endif -%}
+      {%- if design_image and shader_file == blank -%}
+        <img
+          src="{{ design_image | image_url: width: 1200 }}"
+          alt="{{ design_image.alt | default: product.title | escape }}"
+          class="product-canvas__image"
+          data-view="design"
+          loading="lazy"
+          width="1200"
+          height="{{ 1200 | divided_by: design_image.aspect_ratio | round }}"
         >
       {%- endif -%}
+      {%- if shader_file -%}
+        <pre class="product-canvas__code" data-view="code" tabindex="0" aria-label="Shader source"><code id="product-shader-code"></code></pre>
+      {%- endif -%}
     </div>
-    {%- if product.images.size > 1 or mockup_url != blank -%}
-      <div class="product-media__thumbs">
-        {%- for image in product.images -%}
-          <img
-            src="{{ image | image_url: width: 150 }}"
-            alt="{{ image.alt | escape }}"
-            class="product-thumb{% if forloop.first %} is-active{% endif %}"
-            data-full="{{ image | image_url: width: 900 }}"
-            loading="lazy"
-            width="150"
-            height="150"
-          >
-        {%- endfor -%}
-        {%- if mockup_url != blank -%}
-          <img
-            src="{{ mockup_url }}"
-            alt="Shirt preview"
-            class="product-thumb"
-            data-full="{{ mockup_url }}"
-            loading="lazy"
-            width="150"
-            height="150"
-          >
-        {%- endif -%}
-      </div>
-    {%- endif -%}
   </div>
 
   {%- comment -%}
@@ -71,7 +82,7 @@
           <button class="mockup-modal__close" id="mockup-modal-close" aria-label="Close">&times;</button>
         </div>
         <div class="mockup-modal__body">
-          <img id="mockup-modal-img" class="mockup-modal__img" src="" alt="Shirt preview">
+          <img id="mockup-modal-img" class="mockup-modal__img" src="" alt="Shirt preview" width="1200" height="1200">
         </div>
         <div class="mockup-modal__footer">
           {%- if product.variants.size > 1 -%}
@@ -129,5 +140,40 @@
          it describes never ships in the page's rendered HTML/DOM. -->
   </div>
   {%- endif -%}
+
+  {%- liquid
+    assign has_closeup = false
+    if body_image
+      assign has_closeup = true
+    endif
+    assign has_design = false
+    if shader_file or design_image
+      assign has_design = true
+    endif
+  -%}
+  <div class="product-views" role="tablist" aria-label="Product views">
+    <button type="button" class="product-views__tab is-active" role="tab" aria-selected="true" data-view-tab="body">
+      <span class="product-views__index">01</span>
+      <span class="product-views__label">On body</span>
+    </button>
+    {%- if has_closeup -%}
+      <button type="button" class="product-views__tab" role="tab" aria-selected="false" data-view-tab="closeup">
+        <span class="product-views__index">02</span>
+        <span class="product-views__label">Close-up</span>
+      </button>
+    {%- endif -%}
+    {%- if has_design -%}
+      <button type="button" class="product-views__tab" role="tab" aria-selected="false" data-view-tab="design">
+        <span class="product-views__index">03</span>
+        <span class="product-views__label">The design</span>
+      </button>
+    {%- endif -%}
+    {%- if shader_file -%}
+      <button type="button" class="product-views__tab" role="tab" aria-selected="false" data-view-tab="code">
+        <span class="product-views__index">04</span>
+        <span class="product-views__label">The code</span>
+      </button>
+    {%- endif -%}
+  </div>
 
 </div>

@@ -1,6 +1,7 @@
 {% doc %}
-  Product page info column: title, price, description, the order form with
-  variant options, and the size guide.
+  Product page info column: the lede, the buy card (price,
+  size guide, sizes, Add to cart) and the Details / Size & fit / Fabric /
+  Shipping & returns tabs.
 
   @param {product} product
   @param {string} [shader_file] - Shader name from the product's shader-* tag
@@ -15,29 +16,65 @@
   choice rather than a default.
 {%- endcomment -%}
 {%- assign preselected_variant = product.selected_variant -%}
+{%- liquid
+  # The description holds the design's story, then a "T-shirt details" block
+  # about the garment. The first paragraph of the story is the hero lede, the
+  # rest goes under Details, and the garment block goes under Fabric.
+  assign desc_parts = product.description | split: 'T-shirt details'
+  assign story_html = desc_parts[0] | default: ''
+  assign fabric_html = ''
+  if desc_parts.size > 1
+    # Drop what the heading left behind: a colon, the closing bold tag and
+    # leading line breaks, so the panel starts at the first sentence.
+    assign fabric_html = desc_parts[1] | strip
+    for i in (1..4)
+      assign first_char = fabric_html | slice: 0, 1
+      assign first_tag = fabric_html | slice: 0, 4
+      if first_char == ':'
+        assign fabric_html = fabric_html | slice: 1, fabric_html.size | strip
+      elsif first_tag == '<br>'
+        assign fabric_html = fabric_html | slice: 4, fabric_html.size | strip
+      elsif first_tag == '</p>'
+        assign fabric_html = fabric_html | slice: 4, fabric_html.size | strip
+      else
+        assign closing = fabric_html | slice: 0, 9
+        if closing == '</strong>'
+          assign fabric_html = fabric_html | slice: 9, fabric_html.size | strip
+        endif
+      endif
+    endfor
+  endif
+  assign story_paras = story_html | replace: '</p>', '<br>' | split: '<br>'
+  assign lede = ''
+  assign details_rest = ''
+  for para in story_paras
+    assign text = para | strip_html | replace: '&nbsp;', ' ' | strip
+    if text == blank
+      continue
+    endif
+    if lede == blank
+      assign lede = text
+    else
+      assign details_rest = details_rest | append: '<p>' | append: text | append: '</p>'
+    endif
+  endfor
+
+-%}
 <div class="product-info">
-  {%- if product.vendor != blank -%}
-    <p class="product-vendor">{{ product.vendor }}</p>
+  {%- if lede != blank -%}
+    <p class="product-lede">{{ lede | escape }}</p>
   {%- endif -%}
 
-  <h1
-    class="product-title glitch"
-    data-text="{{ product.title | escape }}"
-  >
-    {{ product.title | escape }}
-  </h1>
-
-  {%- assign creator_name = product.metafields.custom.creator_name -%}
-  {%- if creator_name != blank -%}
-    <p class="product-creator">Designed by {{ creator_name | escape }}</p>
-  {%- endif -%}
-
-  <p class="product-price">
-    {%- if product.compare_at_price > product.price -%}
-      <s class="product-price__compare">{{ product.compare_at_price | money }}</s>
-    {%- endif -%}
-    {{ product.price | money }}
-  </p>
+  <div class="buy-card">
+    <div class="buy-card__price-row">
+      <p class="product-price">
+        {%- if product.compare_at_price > product.price -%}
+          <s class="product-price__compare">{{ product.compare_at_price | money_without_trailing_zeros }}</s>
+        {%- endif -%}
+        {{ product.price | money_without_trailing_zeros }}
+      </p>
+      <a class="buy-card__size-guide" href="/pages/faq#size-guide" id="size-guide-trigger" aria-haspopup="dialog">Size guide</a>
+    </div>
 
   <div id="product-order-form">
     {%- form 'product', product -%}
@@ -100,25 +137,47 @@
           class="btn btn--primary btn--lg btn--full"
           {% unless product.available %}disabled{% endunless %}
         >
-          {%- if product.available -%}Add to Cart{%- else -%}Sold Out{%- endif -%}
+          {%- if product.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
         </button>
         {%- if shader_file -%}
-        <button type="button" class="product-customize-btn btn btn--outline btn--lg" data-tab="shader">Design Yours</button>
+        <button type="button" class="product-customize-btn buy-card__explorer-link" data-tab="shader">Make your own version below</button>
         {%- endif -%}
       </div>
 
     {%- endform -%}
   </div>
 
-  <div class="product-trust">
-    <ul class="product-trust__list">
-      <li>Unisex fit — true to size</li>
-      <li><a href="/pages/faq#size-guide" id="size-guide-trigger" aria-haspopup="dialog">Size guide</a></li>
-      <li>Printed to order in 2–5 business days</li>
-      <li>Estimated arrival: 5–10 business days</li>
-      <li>Free replacement for damage or print defects</li>
-    </ul>
-    <a class="product-trust__link" href="/pages/faq#shipping-returns">Shipping &amp; returns</a>
+  </div>
+
+  <div class="product-tabs" data-product-tabs>
+    <div class="product-tabs__list" role="tablist" aria-label="Product information">
+      <button type="button" class="product-tabs__tab is-active" role="tab" id="product-tab-details" aria-controls="product-panel-details" aria-selected="true">Details</button>
+      <button type="button" class="product-tabs__tab" role="tab" id="product-tab-fit" aria-controls="product-panel-fit" aria-selected="false" tabindex="-1">Size &amp; fit</button>
+      {%- if fabric_html != blank -%}
+      <button type="button" class="product-tabs__tab" role="tab" id="product-tab-fabric" aria-controls="product-panel-fabric" aria-selected="false" tabindex="-1">Fabric</button>
+      {%- endif -%}
+      <button type="button" class="product-tabs__tab" role="tab" id="product-tab-shipping" aria-controls="product-panel-shipping" aria-selected="false" tabindex="-1">Shipping &amp; returns</button>
+    </div>
+    <div class="product-tabs__panel rte" role="tabpanel" id="product-panel-details" aria-labelledby="product-tab-details" tabindex="0">
+      {{ details_rest }}
+      <p>{%- if is_community_design -%}A community design, generated by a shader and rendered at print resolution.{%- else -%}An original Brightfield design, generated by a shader and rendered at print resolution.{%- endif %} Printed on demand and shipped by our print partner.</p>
+    </div>
+    <div class="product-tabs__panel" role="tabpanel" id="product-panel-fit" aria-labelledby="product-tab-fit" tabindex="0" hidden>
+      <p>Unisex fit, true to size. <a href="/pages/faq#size-guide" data-size-guide-open>See the full size guide</a>.</p>
+    </div>
+    {%- if fabric_html != blank -%}
+    <div class="product-tabs__panel rte" role="tabpanel" id="product-panel-fabric" aria-labelledby="product-tab-fabric" tabindex="0" hidden>
+      {{ fabric_html }}
+    </div>
+    {%- endif -%}
+    <div class="product-tabs__panel" role="tabpanel" id="product-panel-shipping" aria-labelledby="product-tab-shipping" tabindex="0" hidden>
+      <ul class="product-tabs__list-plain">
+        <li>Printed to order in 2&ndash;5 business days.</li>
+        <li>Estimated arrival: 5&ndash;10 business days.</li>
+        <li>Free replacement for damage or print defects.</li>
+      </ul>
+      <p><a href="/pages/faq#shipping-returns">Shipping &amp; returns policy</a></p>
+    </div>
   </div>
 
   <dialog id="size-guide-modal" class="size-guide-modal" aria-labelledby="size-guide-modal-title">
@@ -136,9 +195,4 @@
   {%- render 'product-customize' -%}
   {%- endif -%}
 
-  {%- if product.description != blank -%}
-    <div class="product-description rte">
-      {{ product.description }}
-    </div>
-  {%- endif -%}
 </div>
